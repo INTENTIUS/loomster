@@ -15,6 +15,7 @@
 # Not gating CI; on-demand, needs Docker. `just local-up` / `just local-down`.
 set -euo pipefail
 
+
 REGION="${AWS_REGION:-us-east-1}"
 ENDPOINT="http://localhost:4566"
 export AWS_ENDPOINT_URL="$ENDPOINT" AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION="$REGION"
@@ -76,7 +77,7 @@ elif ! docker inspect floci --format '{{range .Config.Env}}{{println .}}{{end}}'
   echo "Run 'just local-down', then 'just local-up'."; exit 1
 fi
 
-echo "==> [2/8] vendor Loom v1.9.0 (+ loomster's Loom patches)"
+echo "==> [2/8] vendor Loom v1.10.3 (+ loomster's Loom patches)"
 npm run vendor >/tmp/loom-local-vendor.log 2>&1 || { echo "vendor failed"; tail -5 /tmp/loom-local-vendor.log; exit 1; }
 
 echo "==> [3/8] synth AWS templates + provision infra on Floci (chant)"

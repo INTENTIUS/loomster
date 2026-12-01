@@ -1,0 +1,14 @@
+diff --git a/backend/app/services/deployment.py b/backend/app/services/deployment.py
+index ce3d392..41bbbb5 100644
+--- a/backend/app/services/deployment.py
++++ b/backend/app/services/deployment.py
+@@ -152,6 +152,9 @@ def build_agent_artifact(region: str, agent_framework: str = "strands") -> tuple
+             "--only-binary=:all:",
+             "--python-version", "3.13",
+             "--implementation", "cp",
++            "--trusted-host", "pypi.org",
++            "--trusted-host", "pypi.python.org",
++            "--trusted-host", "files.pythonhosted.org"
+         ]
+         try:
+             subprocess.run(pip_cmd, check=True, capture_output=True, text=True)

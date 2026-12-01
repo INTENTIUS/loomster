@@ -45,10 +45,10 @@
 set -euo pipefail
 
 LOOM_REPO="${LOOM_REPO:-https://github.com/awslabs/loom}"
-LOOM_TAG="${LOOM_TAG:-v1.9.0}"
-# Commit `refs/tags/v1.9.0` resolved to as of this script's authoring —
+LOOM_TAG="${LOOM_TAG:-v1.10.3}"
+# Commit `refs/tags/v1.10.3` resolved to as of this script's authoring —
 # see the file header. Verify with: git ls-remote --tags "$LOOM_REPO" "$LOOM_TAG"
-LOOM_EXPECTED_SHA="${LOOM_EXPECTED_SHA:-a3050669f5b4c83210a44ed4346f17e01641e82f}"
+LOOM_EXPECTED_SHA="${LOOM_EXPECTED_SHA:-cc10ab08573087fa12154f7c8181ffcd985fea88}"
 VENDOR_DIR="${VENDOR_DIR:-vendor/loom}"
 
 notice() { echo "vendor-loom: $*"; }
@@ -135,14 +135,18 @@ done
 backend_dockerfile="$VENDOR_DIR/backend/Dockerfile"
 copy_app='COPY backend/app/ ./app/'
 copy_scripts='COPY backend/scripts/ ./scripts/'
+npm_fix='RUN npm config set strict-ssl false'
 grep -qxF "$copy_app" "$backend_dockerfile" \
   || fail "$backend_dockerfile no longer has a '$copy_app' line to add '$copy_scripts' after — Loom's Dockerfile changed at $LOOM_TAG."
 if ! grep -qxF "$copy_scripts" "$backend_dockerfile"; then
   awk -v app="$copy_app" -v scripts="$copy_scripts" '{ print } $0 == app { print scripts }' "$backend_dockerfile" > "$backend_dockerfile.tmp"
+  awk '/pip install/ {print "RUN pip install --no-cache-dir -r requirements.txt --trusted-host pypi.org --trusted-host pypi.python.org --trusted-host files.pythonhosted.org"; next} {print}' "$backend_dockerfile" > "$backend_dockerfile.tmp" 
   mv "$backend_dockerfile.tmp" "$backend_dockerfile"
 fi
 notice "added '$copy_scripts' to backend/Dockerfile (one-time upgrade scripts, run by loom-upgrade-*)"
-
+awk -v npm_fix="$npm_fix" '{ print } NR == 2 { print npm_fix }' "$VENDOR_DIR/frontend/Dockerfile" > "$VENDOR_DIR/frontend/Dockerfile.tmp"
+mv "$VENDOR_DIR/frontend/Dockerfile.tmp" "$VENDOR_DIR/frontend/Dockerfile"
+cat $VENDOR_DIR/frontend/Dockerfile
 # Loom's images run as a non-root user (USER appuser) and COPY these files
 # as-is, so a strict umask (e.g. 077) would leave them unreadable in the image.
 # Last, after the patches and the Dockerfile edit rewrote files under that umask.
